@@ -1,0 +1,70 @@
+
+
+services:
+
+  backend:
+    build:
+      context: ./
+      dockerfile: backend/Dockerfile
+    image: backend-service
+    ports:
+      - "3000:3000"
+    environment:
+      - TZ=America/Bahia
+    depends_on:
+      - mosquitto
+
+
+  mosquitto:
+    build:
+      context: ./mosquitto
+      dockerfile: Dockerfile
+    image: mosquitto-config
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+
+    restart: no
+    environment:
+      - TZ=America/Bahia
+
+  saj-site:
+    build:
+      context: ./sensor-site
+      dockerfile: Dockerfile
+    image: sensor-site
+    environment:
+      CONFIG: >
+        {
+          "siteName": "SAJ Site",
+          "latitude": -12.966062,
+          "longitude": -39.265770,
+          "sensores": [
+            { "sensorName": "Temperature Sensor", "min": 15, "max": 35, "variacao": 2, "unidade": "°C" },
+            { "sensorName": "Humidity Sensor", "min": 30, "max": 90, "variacao": 5, "unidade": "%" },
+            { "sensorName": "Pressure Sensor", "min": 980, "max": 1050, "variacao": 10, "unidade": "hPa" }
+          ]
+        }
+    depends_on:
+      - mosquitto
+
+  conceicao-do-almeida-site:
+    build:
+      context: ./sensor-site
+      dockerfile: Dockerfile
+    image: sensor-site
+    environment:
+      CONFIG: >
+        {
+          "siteName": "Almeida Site",
+          "longitude": -12.779373, 
+          "latitude": -39.169998,
+          "sensores": [
+            { "sensorName": "Temperature Sensor", "min": 15, "max": 35, "variacao": 2, "unidade": "°C" },
+            { "sensorName": "Humidity Sensor", "min": 30, "max": 90, "variacao": 5, "unidade": "%" },
+            { "sensorName": "Pressure Sensor", "min": 980, "max": 1050, "variacao": 10, "unidade": "hPa" }
+          ]
+        }
+    depends_on:
+      - mosquitto
+    
